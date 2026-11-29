@@ -1,0 +1,31 @@
+name: list-ig-accounts
+
+# INSTAGRAM_ACCESS_TOKEN(システムユーザーのトークン)で扱えるFacebookページと
+# 連携IGアカウントの一覧(ユーザー名とIGユーザーID)をログに出す。手動実行専用。
+# 新しいアカウントを追加したとき、Secret に入れる INSTAGRAM_ACCOUNT_ID_<KEY> の値を調べるのに使う。
+# トークン自体はログに出さない。
+on:
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ページとIGアカウントの一覧
+        env:
+          TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          V: v21.0
+        run: |
+          set -euo pipefail
+          URL="https://graph.facebook.com/$V/me/accounts?fields=name,id,instagram_business_account%7Bid,username%7D&limit=100"
+          RES=$(curl -sS -G "$URL" --data-urlencode "access_token=$TOKEN")
+          if echo "$RES" | jq -e '.error' >/dev/null; then
+            echo "::error::$(echo "$RES" | jq -c '.error | {message, type, code}')"
+            exit 1
+          fi
+          echo "| Facebookページ | ページID | IGユーザー名 | IGユーザーID |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "$RES" | jq -r '.data[] | "| \(.name) | \(.id) | \(.instagram_business_account.username // "-") | \(.instagram_business_account.id // "-") |"' | tee -a "$GITHUB_STEP_SUMMARY"
