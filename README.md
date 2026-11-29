@@ -121,7 +121,10 @@ GCP Cloud Run Job          このリポジトリ                 レビューUI(
    （main アカウントの business_discovery でIDを引き、トークンで直接アクセス・投稿上限取得できるかも確認する）
 3. **Secret追加**: `gh secret set INSTAGRAM_ACCOUNT_ID_<KEY> --body <17841...>`
 4. **`accounts.json` に1行追加**してコミット
-5. GCP側のアップロードスクリプト（`upload-to-github.mjs`）が `IG_ACCOUNT=<key>` を受け付けるようにする
+
+GCP側のアップロードスクリプト（`03_EDIT/docker/scripts/upload-to-github.mjs`）は起動時にこの
+`accounts.json` を GitHub API で読んで `IG_ACCOUNT` を検証するので、アカウント追加時の修正は不要
+（`IG_ACCOUNT=ken node scripts/upload-to-github.mjs out/xxx.mp4` のように指定するだけ）。
 
 ## 手動実行
 
