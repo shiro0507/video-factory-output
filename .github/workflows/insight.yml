@@ -2,7 +2,8 @@ name: collect-instagram-insights
 
 # 投稿済みReelsのインサイト + フォロワー数を毎日1回スナップショットして
 # data/ 配下のJSONに追記・コミットする(形式は shiro0507/ig_post の insta_stats.json を踏襲)。
-# アカウントごとに別ファイル: main → data/insta_stats.json / neco → data/insta_stats_neco.json
+# 対象アカウントと出力先は accounts.json(stats)で管理する。アカウントごとに matrix で並列取得し、
+# 最後の commit ジョブでまとめて1コミットにする(並列pushの衝突を避けるため)。
 on:
   schedule:
     - cron: "0 21 * * *" # 21:00 UTC = 06:00 JST (GitHub側の遅延で数時間ずれることあり)
@@ -13,11 +14,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          echo "matrix=$(jq -c '[to_entries[] | {key, secret: .value.secret, stats: .value.stats}]' accounts.json)" >> "$GITHUB_OUTPUT"
+
   collect:
+    needs: accounts
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write
+    strategy:
+      fail-fast: false # 1アカウントの失敗で他を止めない
+      matrix:
+        account: ${{ fromJSON(needs.accounts.outputs.matrix) }}
+    name: collect (${{ matrix.account.key }})
     steps:
       - uses: actions/checkout@v4
 
@@ -25,19 +40,33 @@ jobs:
         with:
           node-version: "22"
 
-      - name: main のインサイト取得
+      - name: ${{ matrix.account.key }} のインサイト取得
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
-          STATS_FILE: data/insta_stats.json
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets[matrix.account.secret] }}
+          STATS_FILE: ${{ matrix.account.stats }}
         run: node scripts/insight.mjs
 
-      - name: neco のインサイト取得
-        env:
-          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID_NECO }}
-          STATS_FILE: data/insta_stats_neco.json
-        run: node scripts/insight.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stats-${{ matrix.account.key }}
+          path: ${{ matrix.account.stats }}
+          retention-days: 1
+
+  commit:
+    needs: collect
+    if: ${{ !cancelled() }} # 一部アカウントが失敗しても、取れた分はコミットする
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stats-*
+          merge-multiple: true
+          path: data
 
       - name: 更新したJSONをコミット
         run: |

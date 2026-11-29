@@ -1,0 +1,19 @@
+{
+  "main": {
+    "label": "task_bunkai",
+    "secret": "INSTAGRAM_ACCOUNT_ID",
+    "stats": "data/insta_stats.json"
+  },
+  "neco": {
+    "label": "nemu_neco99",
+    "secret": "INSTAGRAM_ACCOUNT_ID_NECO",
+    "stats": "data/insta_stats_neco.json",
+    "color": "#d58cff"
+  },
+  "ken": {
+    "label": "ai.cooking.ken",
+    "secret": "INSTAGRAM_ACCOUNT_ID_KEN",
+    "stats": "data/insta_stats_ken.json",
+    "color": "#ffb44c"
+  }
+}

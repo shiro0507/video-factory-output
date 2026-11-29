@@ -55,18 +55,21 @@ jobs:
           echo "media_type=$MEDIA_TYPE" >> "$GITHUB_OUTPUT"
           echo "メディアタイプ: $MEDIA_TYPE"
 
-          # 投稿先アカウント(account 未指定の旧リリースは main 扱い)
+          # 投稿先アカウント(account 未指定の旧リリースは main 扱い)。
+          # 有効なアカウントと IGアカウントIDの Secret 名は accounts.json で管理する
           ACCOUNT=$(node -e '
             const fs = require("fs");
             const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
             process.stdout.write(m.account || "main");
           ' "$META")
-          case "$ACCOUNT" in
-            main|neco) ;;
-            *) echo "::error::未知の投稿先アカウントです: $ACCOUNT"; exit 1 ;;
-          esac
+          SECRET_NAME=$(jq -r --arg a "$ACCOUNT" '.[$a].secret // empty' accounts.json)
+          if [ -z "$SECRET_NAME" ]; then
+            echo "::error::未知の投稿先アカウントです: $ACCOUNT (accounts.json に未登録)"
+            exit 1
+          fi
           echo "account=$ACCOUNT" >> "$GITHUB_OUTPUT"
-          echo "投稿先アカウント: $ACCOUNT"
+          echo "secret_name=$SECRET_NAME" >> "$GITHUB_OUTPUT"
+          echo "投稿先アカウント: $ACCOUNT (IGアカウントID: secrets.$SECRET_NAME)"
 
           if [ "$MEDIA_TYPE" = "CAROUSEL" ]; then
             # 画像アセットの公開ダウンロードURL(認証不要)をファイル名の昇順(=表示順)で取得
@@ -117,10 +120,10 @@ jobs:
 
       - name: Instagram へ投稿(Reels or カルーセル)
         # トークンは全アカウント共通(同一システムユーザーに各IGアカウントをアセット割り当て済み)。
-        # アカウントごとに変わるのはIGアカウントIDのみ。
+        # アカウントごとに変わるのはIGアカウントIDのみ(Secret名は accounts.json から解決)。
         env:
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
-          INSTAGRAM_ACCOUNT_ID: ${{ steps.rel.outputs.account == 'neco' && secrets.INSTAGRAM_ACCOUNT_ID_NECO || secrets.INSTAGRAM_ACCOUNT_ID }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets[steps.rel.outputs.secret_name] }}
           MEDIA_TYPE: ${{ steps.rel.outputs.media_type }}
           VIDEO_URL: ${{ steps.rel.outputs.video_url }}
           IMAGE_URLS: ${{ steps.rel.outputs.image_urls }}

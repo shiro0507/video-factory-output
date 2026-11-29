@@ -76,8 +76,9 @@ GCP Cloud Run Job          このリポジトリ                 レビューUI(
 - `publish_at`（任意）: 投稿日時。**UTC** の ISO8601（`Z` 付き。例は 2026-11-25 19:00 JST）。
   省略時は日次バッチで順番に投稿
 
-- `account` は投稿先Instagramアカウント: `"main"`（既定・省略可）または `"neco"`（nemu_neco99）。
-  アップロード時に `IG_ACCOUNT=neco` を指定すると入る
+- `account` は投稿先Instagramアカウントのキー（[`accounts.json`](accounts.json) に登録されたもの。
+  現在は `"main"`（task_bunkai。既定・省略可）/ `"neco"`（nemu_neco99）/ `"ken"`（ai.cooking.ken））。
+  アップロード時に `IG_ACCOUNT=neco` などを指定すると入る。未登録のキーは `publish.yml` がエラーにする
 
 - `media_type` は `"REELS"`（既定・省略可）または `"CAROUSEL"`
 - `hashtags` の各要素は `#` 有無どちらでも可（ワークフローが付与）
@@ -90,12 +91,37 @@ GCP Cloud Run Job          このリポジトリ                 レビューUI(
 | Secret | 用途 |
 |---|---|
 | `INSTAGRAM_ACCESS_TOKEN` | Meta システムユーザーの無期限アクセストークン |
-| `INSTAGRAM_ACCOUNT_ID` | `main` アカウントのIGユーザーID |
+| `INSTAGRAM_ACCOUNT_ID` | `main`（task_bunkai）アカウントのIGユーザーID |
 | `INSTAGRAM_ACCOUNT_ID_NECO` | `neco`（nemu_neco99）アカウントのIGユーザーID |
+| `INSTAGRAM_ACCOUNT_ID_KEN` | `ken`（ai.cooking.ken）アカウントのIGユーザーID |
 
-トークンは全アカウント共通（同じシステムユーザーに各IGアカウントをアセットとして割り当て済み）。
-アカウントを増やすときは、Meta側でアセット割り当て → Secret追加 → `publish.yml`・`upload-to-github.mjs`・
-`docs/index.html` のアカウント一覧に追加。
+トークンは全アカウント共通。Meta アプリ **akiya.app** のシステムユーザー（makotoshirose、
+ビジネスポートフォリオ Glittering Treasures）に各IGアカウントをアセットとして割り当てている。
+トークンのスコープは `instagram_basic` / `instagram_content_publish` / `instagram_manage_contents` /
+`instagram_manage_insights` のみ（`pages_show_list` / `business_management` は無い）。
+
+## アカウントの追加手順
+
+投稿先アカウントの一覧は [`accounts.json`](accounts.json) に集約している
+（`publish.yml` の投稿先チェックとSecret解決・`insight.yml` の取得対象・レビューUIの表示がすべてここを読む）。
+
+```json
+"ken": {
+  "label": "ai.cooking.ken",                 // 表示名
+  "secret": "INSTAGRAM_ACCOUNT_ID_KEN",      // IGユーザーIDを入れた Secret 名
+  "stats": "data/insta_stats_ken.json",      // インサイトの出力先(data/ 直下に置くこと)
+  "color": "#ffb44c"                         // レビューUIのバッジ色(任意)
+}
+```
+
+1. **Meta側**: IGをプロアカウントにする → Facebookページを作成（ビジネス設定から作るとポートフォリオ所有になる）
+   → ページとIGを連携 → ビジネス設定の Instagramプロフィール に追加
+   → システムユーザー makotoshirose に IG（コンテンツ＋インサイト）とページを割り当て
+2. **IGユーザーIDの確認**: `gh workflow run lookup-ig-account.yml -f username=<IGユーザー名>`
+   （main アカウントの business_discovery でIDを引き、トークンで直接アクセス・投稿上限取得できるかも確認する）
+3. **Secret追加**: `gh secret set INSTAGRAM_ACCOUNT_ID_<KEY> --body <17841...>`
+4. **`accounts.json` に1行追加**してコミット
+5. GCP側のアップロードスクリプト（`upload-to-github.mjs`）が `IG_ACCOUNT=<key>` を受け付けるようにする
 
 ## 手動実行
 
@@ -130,9 +156,8 @@ node scripts/publish-instagram.mjs
 views / reach / saved / total_interactions / likes / comments / shares）とフォロワー数を取得し、
 日次スナップショットとして追記・コミットする（形式は `shiro0507/ig_post` の `data/insta_stats.json` と同じ）。
 
-| アカウント | 出力先 |
-|---|---|
-| `main` | `data/insta_stats.json` |
-| `neco` | `data/insta_stats_neco.json` |
+対象アカウントと出力先は `accounts.json` の `stats`（現在は `data/insta_stats.json` /
+`data/insta_stats_neco.json` / `data/insta_stats_ken.json`）。アカウントごとに matrix で並列取得し、
+最後にまとめて1コミットする（一部アカウントが失敗しても取れた分はコミットされる）。
 
 手動実行: `gh workflow run insight.yml`（同じ日付のスナップショットがあれば追記しない）
