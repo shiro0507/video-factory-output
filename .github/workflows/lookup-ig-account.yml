@@ -1,0 +1,46 @@
+name: lookup-ig-account
+
+# 新しいIGアカウントを追加するときに、Secret INSTAGRAM_ACCOUNT_ID_<KEY> に入れる
+# IGユーザーID(17841...)を調べ、INSTAGRAM_ACCESS_TOKEN でそのアカウントを扱えるか確認する。手動実行専用。
+# トークン(akiya.app のシステムユーザー)には pages_show_list / business_management が無く
+# /me/accounts で一覧できないため、既存の main アカウントから business_discovery でIDを引く。
+# トークン自体はログに出さない(スコープ一覧などのメタ情報のみ)。
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "調べるIGユーザー名(@なし)"
+        required: true
+
+permissions: {}
+
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: IGユーザーIDの取得とアクセス確認
+        env:
+          TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          MAIN_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          USERNAME: ${{ inputs.username }}
+          V: v21.0
+        run: |
+          set -uo pipefail
+          g() { curl -sS -G "https://graph.facebook.com/$V/$1" --data-urlencode "access_token=$TOKEN" "${@:2}"; }
+
+          echo "## トークン情報"
+          g debug_token --data-urlencode "input_token=$TOKEN" \
+            | jq -c '.data | {application, type, is_valid, expires_at, scopes}'
+
+          echo "## business_discovery: $USERNAME"
+          RES=$(g "$MAIN_ID" --data-urlencode "fields=business_discovery.username($USERNAME){id,username,name}")
+          echo "$RES" | jq -c '.error // .business_discovery'
+          IG_ID=$(echo "$RES" | jq -r '.business_discovery.id // empty')
+          [ -z "$IG_ID" ] && { echo "::error::IGユーザーIDを取得できませんでした(プロアカウントか確認)"; exit 1; }
+
+          echo "## このトークンで直接アクセスできるか(投稿・インサイトに必要)"
+          g "$IG_ID" --data-urlencode "fields=id,username,followers_count,media_count" | jq -c '.error // .'
+          g "$IG_ID/content_publishing_limit" --data-urlencode "fields=quota_usage,config" | jq -c '.error // .data'
+
+          echo "IG_USER_ID=$IG_ID"
