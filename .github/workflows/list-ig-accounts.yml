@@ -1,11 +1,15 @@
 name: list-ig-accounts
 
-# INSTAGRAM_ACCESS_TOKEN(システムユーザーのトークン)で扱えるFacebookページと
-# 連携IGアカウントの一覧(ユーザー名とIGユーザーID)をログに出す。手動実行専用。
+# INSTAGRAM_ACCESS_TOKEN(システムユーザーのトークン)で扱えるIGアカウントの一覧
+# (ユーザー名とIGユーザーID)をログに出す。手動実行専用。
 # 新しいアカウントを追加したとき、Secret に入れる INSTAGRAM_ACCOUNT_ID_<KEY> の値を調べるのに使う。
-# トークン自体はログに出さない。
+# トークン自体はログに出さない(スコープ一覧などのメタ情報のみ)。
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      business_id:
+        description: "ビジネスポートフォリオID(Glittering Treasures)"
+        default: "1760847838667552"
 
 permissions: {}
 
@@ -14,18 +18,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: ページとIGアカウントの一覧
+      - name: IGアカウントの一覧
         env:
           TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          BIZ: ${{ inputs.business_id }}
           V: v21.0
         run: |
-          set -euo pipefail
-          URL="https://graph.facebook.com/$V/me/accounts?fields=name,id,instagram_business_account%7Bid,username%7D&limit=100"
-          RES=$(curl -sS -G "$URL" --data-urlencode "access_token=$TOKEN")
-          if echo "$RES" | jq -e '.error' >/dev/null; then
-            echo "::error::$(echo "$RES" | jq -c '.error | {message, type, code}')"
-            exit 1
-          fi
-          echo "| Facebookページ | ページID | IGユーザー名 | IGユーザーID |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          echo "$RES" | jq -r '.data[] | "| \(.name) | \(.id) | \(.instagram_business_account.username // "-") | \(.instagram_business_account.id // "-") |"' | tee -a "$GITHUB_STEP_SUMMARY"
+          set -uo pipefail
+          g() { curl -sS -G "https://graph.facebook.com/$V/$1" --data-urlencode "access_token=$TOKEN" "${@:2}"; }
+
+          echo "## トークン情報"
+          g debug_token --data-urlencode "input_token=$TOKEN" \
+            | jq '.data | {app_id, application, type, is_valid, expires_at, scopes, granular_scopes}'
+
+          echo "## /me/accounts"
+          g me/accounts --data-urlencode "fields=name,id,instagram_business_account{id,username}" --data-urlencode "limit=100" \
+            | jq -c '.error // (.data[] | {page: .name, ig: .instagram_business_account})'
+
+          echo "## /$BIZ/instagram_business_accounts"
+          g "$BIZ/instagram_business_accounts" --data-urlencode "fields=id,username" --data-urlencode "limit=100" \
+            | jq -c '.error // .data[]'
+
+          echo "## /$BIZ/owned_pages"
+          g "$BIZ/owned_pages" --data-urlencode "fields=name,id,instagram_business_account{id,username}" --data-urlencode "limit=100" \
+            | jq -c '.error // (.data[] | {page: .name, ig: .instagram_business_account})'
