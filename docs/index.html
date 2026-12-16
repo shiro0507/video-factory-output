@@ -472,6 +472,9 @@ async function ghFetch(path, opts = {}) {
   const token = getToken();
   if (!token) throw new Error("GitHub トークンが未設定です。上部で入力・保存してください。");
   const res = await fetch(`${API}${path}`, {
+    // GitHub API の GET は Cache-Control: max-age=60 付きで返るため、
+    // ブラウザのキャッシュを使うと承認・却下の直後に「更新」しても古い一覧が出る
+    cache: "no-store",
     ...opts,
     headers: {
       Authorization: `Bearer ${token}`,
