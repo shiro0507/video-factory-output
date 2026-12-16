@@ -29,6 +29,9 @@ GCP Cloud Run Job          このリポジトリ                 レビューUI(
      ベストエフォートに留め、確実に機能する「ダウンロードして確認」リンクを併置している
   - **draft中はレビューUIを開くブラウザでgithub.comにログインしている必要がある**
     （このリポジトリへのアクセス権を持つアカウントで。publish後は認証不要）
+  - レビューUIで「GitHub API エラー (401) Bad credentials」が出たら、ブラウザに保存した
+    Personal Access Token の期限切れ。fine-grained トークン（このリポジトリ、Contents: Read and write）を
+    作り直して上部の欄に保存する
 - **公開前に人間のレビュー + 投稿頻度の平準化を挟む**（3段階のライフサイクル）:
   1. GCP側は Release を **draft**（`draft=true, prerelease=false`）のまま作成する
      （`GITHUB_RELEASE_AUTO_PUBLISH=true` を指定しない限り自動publishしない）
@@ -94,6 +97,7 @@ GCP Cloud Run Job          このリポジトリ                 レビューUI(
 | `INSTAGRAM_ACCOUNT_ID` | `main`（task_bunkai）アカウントのIGユーザーID |
 | `INSTAGRAM_ACCOUNT_ID_NECO` | `neco`（nemu_neco99）アカウントのIGユーザーID |
 | `INSTAGRAM_ACCOUNT_ID_KEN` | `ken`（ai.cooking.ken）アカウントのIGユーザーID |
+| `INSTAGRAM_ACCOUNT_ID_MARIKO` | `mariko`（mariko.aicooking）アカウントのIGユーザーID |
 
 トークンは全アカウント共通。Meta アプリ **akiya.app** のシステムユーザー（makotoshirose、
 ビジネスポートフォリオ Glittering Treasures）に各IGアカウントをアセットとして割り当てている。
