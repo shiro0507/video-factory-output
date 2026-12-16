@@ -223,6 +223,17 @@
       "attempted_at": "2026-11-25T21:02:01.801Z",
       "tweet_id": "2125696532884427129",
       "posted_at": "2026-11-25T21:02:01.801Z"
+    },
+    {
+      "id": "iginsight:2026-11-30",
+      "source": "iginsight",
+      "repo": "shiro0507/ig_insight",
+      "branch": "master",
+      "dir": "content/2026-11-30",
+      "text": "同じマッチングアプリでも、選び方でトラブルに遭う確率は変わると言われています📱\n\n#マッチングアプリ #安全な出会い",
+      "ig_date": "2026-12-01",
+      "added_at": "2026-12-16T00:41:50.863Z",
+      "status": "queued"
     }
   ]
 }
