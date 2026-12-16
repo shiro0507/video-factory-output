@@ -278,6 +278,17 @@
       "ig_date": "2026-12-02",
       "added_at": "2026-12-16T00:42:21.690Z",
       "status": "queued"
+    },
+    {
+      "id": "iginsight:2026-06-29",
+      "source": "iginsight",
+      "repo": "shiro0507/ig_insight",
+      "branch": "master",
+      "dir": "content/2026-06-29",
+      "text": "🌞 夏の\"アレ\"、実はめちゃくちゃ危険です⚠️\n\n#性病 #カンジダ膣炎",
+      "ig_date": "2026-06-29",
+      "added_at": "2026-12-16T00:42:29.406Z",
+      "status": "queued"
     }
   ]
 }
