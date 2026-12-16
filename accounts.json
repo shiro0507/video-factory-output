@@ -15,5 +15,11 @@
     "secret": "INSTAGRAM_ACCOUNT_ID_KEN",
     "stats": "data/insta_stats_ken.json",
     "color": "#ffb44c"
+  },
+  "mariko": {
+    "label": "mariko.aicooking",
+    "secret": "INSTAGRAM_ACCOUNT_ID_MARIKO",
+    "stats": "data/insta_stats_mariko.json",
+    "color": "#c8703d"
   }
 }
