@@ -87,6 +87,10 @@
     {
       "date": "2026-12-22",
       "followers_count": 1358
+    },
+    {
+      "date": "2026-12-23",
+      "followers_count": 1358
     }
   ],
   "18554507542027009": {
@@ -305,6 +309,16 @@
       },
       {
         "date": "2026-12-22",
+        "views": 2029,
+        "reach": 1376,
+        "saved": 22,
+        "total_interactions": 97,
+        "likes": 74,
+        "comments": 0,
+        "shares": 0
+      },
+      {
+        "date": "2026-12-23",
         "views": 2029,
         "reach": 1376,
         "saved": 22,
@@ -538,6 +552,16 @@
         "likes": 59,
         "comments": 0,
         "shares": 2
+      },
+      {
+        "date": "2026-12-23",
+        "views": 3691,
+        "reach": 2784,
+        "saved": 13,
+        "total_interactions": 75,
+        "likes": 59,
+        "comments": 0,
+        "shares": 2
       }
     ]
   },
@@ -757,6 +781,16 @@
       },
       {
         "date": "2026-12-22",
+        "views": 3587,
+        "reach": 2309,
+        "saved": 0,
+        "total_interactions": 75,
+        "likes": 72,
+        "comments": 0,
+        "shares": 2
+      },
+      {
+        "date": "2026-12-23",
         "views": 3587,
         "reach": 2309,
         "saved": 0,
@@ -990,6 +1024,16 @@
         "likes": 98,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 7955,
+        "reach": 4991,
+        "saved": 0,
+        "total_interactions": 99,
+        "likes": 98,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -1209,6 +1253,16 @@
       },
       {
         "date": "2026-12-22",
+        "views": 2472,
+        "reach": 1492,
+        "saved": 0,
+        "total_interactions": 40,
+        "likes": 40,
+        "comments": 0,
+        "shares": 0
+      },
+      {
+        "date": "2026-12-23",
         "views": 2472,
         "reach": 1492,
         "saved": 0,
@@ -1442,6 +1496,16 @@
         "likes": 46,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 3076,
+        "reach": 389,
+        "saved": 3,
+        "total_interactions": 49,
+        "likes": 46,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -1661,6 +1725,16 @@
       },
       {
         "date": "2026-12-22",
+        "views": 1683,
+        "reach": 49,
+        "saved": 1,
+        "total_interactions": 59,
+        "likes": 58,
+        "comments": 0,
+        "shares": 0
+      },
+      {
+        "date": "2026-12-23",
         "views": 1683,
         "reach": 49,
         "saved": 1,
@@ -1894,6 +1968,16 @@
         "likes": 42,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 2000,
+        "reach": 52,
+        "saved": 0,
+        "total_interactions": 42,
+        "likes": 42,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -2120,6 +2204,16 @@
         "likes": 51,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 2604,
+        "reach": 78,
+        "saved": 1,
+        "total_interactions": 52,
+        "likes": 51,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -2336,6 +2430,16 @@
         "likes": 19,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 271,
+        "reach": 237,
+        "saved": 1,
+        "total_interactions": 20,
+        "likes": 19,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -2492,6 +2596,16 @@
         "likes": 25,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 1226,
+        "reach": 1108,
+        "saved": 0,
+        "total_interactions": 25,
+        "likes": 25,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -2568,6 +2682,16 @@
         "likes": 7,
         "comments": 0,
         "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 27,
+        "reach": 25,
+        "saved": 0,
+        "total_interactions": 7,
+        "likes": 7,
+        "comments": 0,
+        "shares": 0
       }
     ]
   },
@@ -2592,6 +2716,16 @@
         "saved": 4,
         "total_interactions": 20,
         "likes": 16,
+        "comments": 0,
+        "shares": 0
+      },
+      {
+        "date": "2026-12-23",
+        "views": 460,
+        "reach": 386,
+        "saved": 4,
+        "total_interactions": 21,
+        "likes": 17,
         "comments": 0,
         "shares": 0
       }
